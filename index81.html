@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goodbye</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+
+    <style>
+        html, body {
+            margin: 0;
+        }
+
+        /* only the page itself scrolls (not a hidden inner box) */
+        html { overflow-x: hidden; }
+
+        /* the lighter background is there from the start (no fade) */
+        body {
+            background-color: #b8b8b8;
+        }
+
+        #stage {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        /* the text is a link, but it does nothing until it is fully loaded */
+        #link {
+            display: block;
+            text-decoration: none;
+            pointer-events: none;
+            cursor: default;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #link.ready {
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        h1 {
+            margin: 0;
+            font-family: "Special Elite", "Courier New", monospace;
+            font-weight: normal;
+            font-size: clamp(26px, 2.4vw + 18px, 76px);
+            max-width: 100%;
+            overflow-wrap: break-word;
+            text-wrap: balance;
+            line-height: 1.2;
+            letter-spacing: 0.04em;
+            color: #5a1010;
+            transition: color 0.5s;
+        }
+
+        #link.ready:hover h1,
+        #link.ready:focus-visible h1 {
+            color: #d00000;
+        }
+
+        #link:focus-visible { outline: none; }
+
+        /* every letter waits invisible, then appears instantly (no fade) */
+        h1 span {
+            opacity: 0;
+        }
+
+        h1 span.on { opacity: 1; }
+            /* a phone held sideways: the screen is very short, so shrink things until nothing is cut off */
+        @media (max-height: 520px) and (orientation: landscape) {
+            h1 { font-size: clamp(22px, 7vh, 44px); line-height: 1.15; }
+            #stage { padding-top: 12px; padding-bottom: 12px; }
+            #go { margin-top: 16px; }
+        }
+    </style>
+
+    <noscript>
+        <style>
+            h1 span { opacity: 1; }
+            #link { pointer-events: auto; }
+        </style>
+    </noscript>
+</head>
+<body>
+    <div id="stage">
+        <!-- CHANGE THE ADDRESS BELOW to the page that comes next -->
+        <a id="link" href="index82.html"><h1 id="title"></h1></a>
+    </div>
+
+    <script>
+        (function () {
+            // CHANGE THE TEXT HERE
+            var TEXT = "That was the end";
+
+            // short pause before the first letter
+            var START_DELAY = 900;
+
+            var title = document.getElementById("title");
+            var link = document.getElementById("link");
+            var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            // build one span per letter
+            title.setAttribute("aria-label", TEXT);
+            for (var c = 0; c < TEXT.length; c++) {
+                var s = document.createElement("span");
+                s.setAttribute("aria-hidden", "true");
+                s.textContent = TEXT.charAt(c);
+                title.appendChild(s);
+            }
+            var letters = title.querySelectorAll("span");
+
+            if (reduce) {
+                for (var k = 0; k < letters.length; k++) letters[k].classList.add("on");
+                link.classList.add("ready");
+                return;
+            }
+
+            var i = 0;
+            function next() {
+                if (i < letters.length) {
+                    letters[i].classList.add("on");
+                    i++;
+                    setTimeout(next, 110 + Math.random() * 180);
+                } else {
+                    // the last letter is in, so the click is allowed now
+                    link.classList.add("ready");
+                }
+            }
+            setTimeout(next, START_DELAY);
+        })();
+    </script>
+</body>
+</html>

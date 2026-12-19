@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>file:///C:/Users/Null/Website/%25%5E%26%5E%26(-_%20W3B/html/html</title>
+    <style>
+        :root {
+            /* these grow smoothly with the screen: phone -> tablet -> laptop -> widescreen */
+            --btn-font: clamp(18px, 0.9vw + 16px, 40px);
+            --btn-pad-y: clamp(20px, 1.2vw + 14px, 44px);
+            --btn-pad-x: clamp(28px, 6.5vw, 130px);
+            --btn-spacing: clamp(4px, 0.4vw + 3px, 14px);
+        }
+
+        /* a phone held sideways: the screen is very short, so tighten the button */
+        @media (max-height: 520px) and (orientation: landscape) {
+            :root {
+                --btn-pad-y: 14px;
+                --btn-font: clamp(16px, 4.5vh, 24px);
+            }
+        }
+
+        html, body {
+            margin: 0;
+            height: 100%;
+            background-color: white;
+            transition: background-color 1.2s;
+        }
+
+        /* cracks that spread across the page from click 5 on */
+        #world {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #world path {
+            fill: none;
+            stroke-linejoin: miter;
+            stroke-linecap: square;
+        }
+
+        #world .main { stroke: #7d7d7d; stroke-width: 1.1; opacity: 0.7; }
+        #world .hair { stroke: #a0a0a0; stroke-width: 0.7; opacity: 0.55; }
+
+        /* centers the button in the middle of the screen */
+        #button-zone {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #button-zone a {
+            display: inline-block;
+            text-decoration: none;
+            max-width: 100%;
+            transition: filter 0.6s;
+        }
+
+        #button-zone a:hover {
+            filter: drop-shadow(0 0 18px rgba(139, 0, 0, 0.4));
+        }
+
+        /* from click 4 the whole button shakes by itself, more each click */
+        #button-zone a.rough {
+            animation: shudder calc(4.2s - var(--lvl) * 0.3s) infinite;
+        }
+
+        /* violent tremble on each click */
+        #button-zone a.hit {
+            animation: hit 0.28s steps(2);
+        }
+
+        @keyframes shudder {
+            0%, 60%, 100% { transform: translate(0, 0); }
+            64% { transform: translate(-3px, 1px); }
+            68% { transform: translate(4px, -2px); }
+            72% { transform: translate(-2px, 2px); }
+            76% { transform: translate(3px, 0); }
+            80% { transform: translate(0, 0); }
+        }
+
+        @keyframes hit {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-6px, 3px); }
+            40% { transform: translate(6px, -3px); }
+            60% { transform: translate(-4px, 2px); }
+            80% { transform: translate(3px, -1px); }
+        }
+
+        /* the heavily corrupted gray button */
+        #eerie-btn {
+            position: relative;
+            isolation: isolate;
+            color: #3e3e3e;
+            border: 1px solid #5a5a5a;
+            padding: var(--btn-pad-y) var(--btn-pad-x);
+            font-family: "Courier New", monospace;
+            font-size: var(--btn-font);
+            letter-spacing: var(--btn-spacing);
+            text-transform: lowercase;
+            cursor: pointer;
+            outline: none;
+            max-width: 100%;
+
+            /* dark dirty gray body: scanlines, dead columns, stains */
+            background:
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(0, 0, 0, 0.28) 0px,
+                    rgba(0, 0, 0, 0.28) 1px,
+                    transparent 1px,
+                    transparent 3px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(255, 255, 255, 0.09) 0px,
+                    rgba(255, 255, 255, 0.09) 2px,
+                    transparent 2px,
+                    transparent 7px
+                ),
+                radial-gradient(ellipse at 20% 30%, rgba(0, 0, 0, 0.45), transparent 45%),
+                radial-gradient(ellipse at 80% 75%, rgba(0, 0, 0, 0.5), transparent 50%),
+                linear-gradient(180deg, #8f8f8f, #6d6d6d 50%, #858585);
+
+            /* the inner darkness and the red tint both grow with every click */
+            box-shadow:
+                inset 0 0 calc(45px + var(--lvl) * 7px) rgba(0, 0, 0, 0.6),
+                inset 0 0 calc(var(--lvl) * 9px) rgba(90, 0, 0, calc(var(--lvl) * 0.09));
+
+            /* broken outline that keeps changing shape */
+            clip-path: polygon(
+                0 0, 6% 0, 7% 9%, 19% 9%, 20% 0, 38% 0, 39% 6%, 55% 6%, 56% 0, 100% 0,
+                100% 30%, 96% 32%, 96% 48%, 100% 50%, 100% 78%, 94% 80%, 94% 100%,
+                70% 100%, 69% 90%, 52% 90%, 51% 100%, 0 100%, 0 62%, 3% 60%
+            );
+
+            transition: color 0.6s, text-shadow 0.6s;
+            animation:
+                eerie-flicker calc(3s - var(--lvl) * 0.2s) infinite,
+                break-edges calc(2.2s - var(--lvl) * 0.15s) steps(1) infinite;
+        }
+
+        /* real static noise + corrupted patches */
+        #eerie-btn::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                linear-gradient(#444, #444) 4% 16% / 10% 8% no-repeat,
+                linear-gradient(#d8d8d8, #d8d8d8) 20% 66% / 14% 5% no-repeat,
+                linear-gradient(#3a3a3a, #3a3a3a) 40% 12% / 7% 13% no-repeat,
+                linear-gradient(#c2c2c2, #c2c2c2) 54% 74% / 16% 6% no-repeat,
+                linear-gradient(#484848, #484848) 70% 28% / 9% 10% no-repeat,
+                linear-gradient(#e4e4e4, #e4e4e4) 88% 14% / 6% 16% no-repeat,
+                linear-gradient(#555, #555) 82% 80% / 12% 8% no-repeat,
+                linear-gradient(#cfcfcf, #cfcfcf) 10% 42% / 5% 4% no-repeat,
+                linear-gradient(#333, #333) 62% 52% / 6% 6% no-repeat,
+                linear-gradient(#ebebeb, #ebebeb) 33% 90% / 8% 4% no-repeat,
+                linear-gradient(#2e2e2e, #2e2e2e) 92% 60% / 3% 18% no-repeat,
+                linear-gradient(#bdbdbd, #bdbdbd) 46% 44% / 4% 3% no-repeat,
+                url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+            background-blend-mode: normal;
+            opacity: 0.75;
+            animation: noise-shift calc(0.9s - var(--lvl) * 0.05s) steps(1) infinite;
+        }
+
+        /* three gray bars that tear sideways across the button */
+        #eerie-btn::before {
+            content: "";
+            position: absolute;
+            left: -14px;
+            right: -14px;
+            top: 0;
+            bottom: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                linear-gradient(90deg, #4a4a4a, #c4c4c4 35%, #333 70%, #9a9a9a) 0 14% / 100% 11% no-repeat,
+                linear-gradient(90deg, #9a9a9a, #2f2f2f 40%, #d0d0d0 75%, #555) 0 47% / 100% 8% no-repeat,
+                linear-gradient(90deg, #606060, #cfcfcf 30%, #3a3a3a 65%, #a8a8a8) 0 79% / 100% 12% no-repeat;
+            opacity: 0;
+            animation: slice calc(2s - var(--lvl) * 0.1s) infinite;
+        }
+
+        /* the cracks, stains and eyes grown by the clicks (sits above the noise, under the text) */
+        .cracks {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .cracks path {
+            fill: none;
+            stroke-linejoin: miter;
+            stroke-linecap: square;
+            transition: stroke 0.5s;
+        }
+
+        /* black gap under each crack: invisible at first, wider with every click */
+        .cracks .gap  { stroke: #060606; stroke-width: calc(var(--lvl) * 0.3px); }
+        .cracks .main { stroke: #1c1c1c; stroke-width: calc(0.7px + var(--lvl) * 0.08px); }
+        .cracks .hair { stroke: #333333; stroke-width: 0.5px; }
+        .cracks .void { fill: #060606; stroke: none; transition: fill 0.5s; }
+
+        /* every new crack draws itself in quickly */
+        .g {
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1;
+            animation: crack-grow 0.4s ease-out forwards;
+        }
+
+        @keyframes crack-grow {
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* eyes: they blink now and then, and follow the cursor */
+        .eye {
+            transform-box: fill-box;
+            transform-origin: center;
+            transition: transform 0.35s;
+            animation: blink 4s infinite;
+        }
+
+        .eye .sclera { fill: #bdb4b4; }
+        .eye .iris   { fill: #120000; stroke: #8b0000; stroke-width: 0.35; }
+
+        @keyframes blink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            93%, 96%      { transform: scaleY(0.07); }
+        }
+
+        /* last click: it says one thing, then lets you through */
+        .go #eerie-btn { animation: none; opacity: 1; }
+        .go .glitch::before { animation: none; opacity: 1; clip-path: none; transform: none; color: #d00000; }
+
+        #eerie-btn:hover {
+            color: #8b0000;
+            text-shadow: 0 0 8px rgba(139, 0, 0, 0.7);
+            animation:
+                eerie-flicker 1s infinite,
+                break-edges 0.7s steps(1) infinite;
+        }
+
+        #eerie-btn:hover::after  { animation-duration: 0.4s; }
+        #eerie-btn:hover::before { animation-duration: 0.9s; }
+
+        /* on hover the cracks go red and the gaps go blood-dark */
+        #eerie-btn:hover .cracks .main { stroke: #7a0000; }
+        #eerie-btn:hover .cracks .gap  { stroke: #240000; }
+        #eerie-btn:hover .cracks .hair { stroke: #8b3a3a; }
+        #eerie-btn:hover .cracks .void { fill: #240000; }
+        #eerie-btn:hover .eye { animation: none; transform: scaleY(1); }
+
+        @keyframes break-edges {
+            0%, 38%, 72%, 100% {
+                clip-path: polygon(
+                    0 0, 6% 0, 7% 9%, 19% 9%, 20% 0, 38% 0, 39% 6%, 55% 6%, 56% 0, 100% 0,
+                    100% 30%, 96% 32%, 96% 48%, 100% 50%, 100% 78%, 94% 80%, 94% 100%,
+                    70% 100%, 69% 90%, 52% 90%, 51% 100%, 0 100%, 0 62%, 3% 60%
+                );
+            }
+            40%, 70% {
+                clip-path: polygon(
+                    0 4%, 9% 0, 10% 6%, 17% 6%, 18% 3%, 35% 0, 36% 8%, 58% 8%, 59% 2%, 100% 5%,
+                    97% 28%, 100% 31%, 93% 46%, 100% 53%, 98% 75%, 100% 79%, 91% 100%,
+                    74% 96%, 66% 88%, 49% 92%, 54% 100%, 3% 100%, 0 58%, 5% 63%
+                );
+            }
+        }
+
+        @keyframes eerie-flicker {
+            0%, 100% { opacity: 0.92; }
+            20%      { opacity: 0.92; }
+            22%      { opacity: 0.25; }
+            24%      { opacity: 1; }
+            26%      { opacity: 0.4; }
+            28%      { opacity: 0.95; }
+            62%      { opacity: 0.92; }
+            64%      { opacity: 0.15; }
+            67%      { opacity: 0.9; }
+        }
+
+        @keyframes slice {
+            0%, 40%, 100% { opacity: 0; transform: translateX(0); }
+            42% { opacity: 1; transform: translateX(-18px); }
+            46% { opacity: 1; transform: translateX(20px); }
+            50% { opacity: 1; transform: translateX(-10px) scaleY(1.05); }
+            54% { opacity: 1; transform: translateX(14px); }
+            58% { opacity: 0; transform: translateX(0); }
+            75% { opacity: 1; transform: translateX(12px); }
+            78% { opacity: 0; transform: translateX(0); }
+        }
+
+        @keyframes noise-shift {
+            0%   { transform: translate(0, 0); background-position: 4% 16%, 20% 66%, 40% 12%, 54% 74%, 70% 28%, 88% 14%, 82% 80%, 10% 42%, 62% 52%, 33% 90%, 92% 60%, 46% 44%, 0 0; }
+            25%  { transform: translate(6px, -4px); background-position: 8% 20%, 14% 60%, 46% 8%, 50% 80%, 64% 34%, 84% 20%, 76% 72%, 16% 36%, 68% 58%, 28% 84%, 88% 54%, 52% 50%, 40px 20px; }
+            50%  { transform: translate(-8px, 3px); background-position: 2% 12%, 26% 70%, 34% 16%, 58% 68%, 76% 22%, 92% 8%, 88% 86%, 6% 48%, 56% 46%, 38% 94%, 96% 66%, 40% 38%, 90px 70px; }
+            75%  { transform: translate(4px, 6px); background-position: 6% 22%, 18% 62%, 44% 10%, 52% 78%, 68% 30%, 86% 16%, 80% 76%, 12% 40%, 64% 54%, 30% 88%, 90% 58%, 48% 46%, 20px 110px; }
+            100% { transform: translate(0, 0); background-position: 4% 16%, 20% 66%, 40% 12%, 54% 74%, 70% 28%, 88% 14%, 82% 80%, 10% 42%, 62% 52%, 33% 90%, 92% 60%, 46% 44%, 0 0; }
+        }
+
+        /* glitching text inside the button */
+        .glitch {
+            position: relative;
+            display: inline-block;
+            animation: glitch-main calc(2.4s - var(--lvl) * 0.16s) infinite;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* red ghost: says something different once the clicking starts */
+        .glitch::before {
+            content: attr(data-ghost);
+            color: #b30000;
+            animation: glitch-a calc(2.4s - var(--lvl) * 0.16s) infinite;
+        }
+
+        /* teal ghost: copies the corrupted text */
+        .glitch::after {
+            content: attr(data-text);
+            color: #2a8a8a;
+            animation: glitch-b calc(2.4s - var(--lvl) * 0.16s) infinite 0.1s;
+        }
+
+        @keyframes glitch-main {
+            0%, 60%, 100% { transform: translate(0); }
+            62% { transform: translate(4px, 0) skewX(14deg); }
+            65% { transform: translate(-5px, 2px); }
+            68% { transform: translate(3px, -2px) skewX(-12deg); }
+            71% { transform: translate(-3px, 1px) scaleY(1.15); }
+            74% { transform: translate(0); }
+            88% { transform: translate(6px, 0) skewX(-18deg); }
+            90% { transform: translate(0); }
+        }
+
+        @keyframes glitch-a {
+            0%, 60%, 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: translate(0); }
+            61% { opacity: 1; clip-path: inset(10% 0 60% 0); transform: translate(-10px, 0); }
+            64% { clip-path: inset(55% 0 15% 0); transform: translate(9px, 0); }
+            67% { clip-path: inset(30% 0 40% 0); transform: translate(-7px, 2px); }
+            70% { clip-path: inset(70% 0 5% 0); transform: translate(8px, 0); }
+            73% { opacity: 0; }
+            87% { opacity: 1; clip-path: inset(0 0 45% 0); transform: translate(-12px, 0); }
+            90% { opacity: 0; }
+        }
+
+        @keyframes glitch-b {
+            0%, 60%, 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: translate(0); }
+            61% { opacity: 1; clip-path: inset(60% 0 10% 0); transform: translate(10px, 0); }
+            64% { clip-path: inset(5% 0 70% 0); transform: translate(-9px, 2px); }
+            67% { clip-path: inset(40% 0 30% 0); transform: translate(7px, 0); }
+            70% { clip-path: inset(20% 0 55% 0); transform: translate(-8px, 0); }
+            73% { opacity: 0; }
+            87% { opacity: 1; clip-path: inset(50% 0 0 0); transform: translate(12px, 0); }
+            90% { opacity: 0; }
+        }
+
+        /* constant, angrier text glitch on hover */
+        #eerie-btn:hover .glitch,
+        #eerie-btn:hover .glitch::before,
+        #eerie-btn:hover .glitch::after {
+            animation-duration: 0.7s;
+        }
+
+        #eerie-btn:hover .glitch::before { color: #d00000; }
+        #eerie-btn:hover .glitch::after  { color: #1a9a9a; }
+
+        /* people who turn off animations on their device get a still button */
+        @media (prefers-reduced-motion: reduce) {
+            #button-zone a.rough,
+            #button-zone a.hit,
+            #eerie-btn,
+            #eerie-btn::before,
+            #eerie-btn::after,
+            .glitch,
+            .glitch::before,
+            .glitch::after,
+            .eye {
+                animation: none;
+            }
+            .g {
+                animation: none;
+                stroke-dashoffset: 0;
+            }
+        }
+    </style>
+
+    <script>
+        alert("*^&L4st warn1ng*$5%");
+        alert("*#! t0Ld y()u 4lre4dy+#");
+        alert("                 !7..s");
+        alert("                 17..s N0t");
+        alert("                 17..5 N0Tt Ww0oRrt7h");
+        alert("                 %7..5 N%0t Ww0*@oRrt*h 1Tt");
+    </script>
+</head>
+<body>
+    <!-- page cracks, added by the script from click 5 on -->
+    <svg id="world" aria-hidden="true"></svg>
+
+    <div id="button-zone">
+        <a id="next-link" href="index3.html"><button id="eerie-btn">
+            <svg class="cracks" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                    <radialGradient id="stain" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#4a0000" stop-opacity="0.6"/>
+                        <stop offset="100%" stop-color="#4a0000" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+                <g id="stains"></g>
+                <g id="crackg"></g>
+                <g id="eyes"></g>
+            </svg>
+            <span class="glitch" data-text="dig deeper" data-ghost="dig deeper">D!G D3ep3r</span>
+        </button></a>
+    </div>
+
+    <script>
+        (function () {
+            var CLICKS_NEEDED = 10;   // clicks 1-9 corrupt it more and more, the 10th goes to the next page
+            var BASE = "D!G D3ep3r";
+            var GLYPHS = "!@#$%^&*7?/\\|~<>0O1l";
+            var WORDS = ["turn back", "it sees", "too late", "leave", "behind you", "not alone", "stop", "why", "you did this"];
+            var SVG = "http://www.w3.org/2000/svg";
+
+            var link = document.getElementById("next-link");
+            var zone = document.getElementById("button-zone");
+            var btn = document.getElementById("eerie-btn");
+            var glitch = document.querySelector(".glitch");
+            var crackg = document.getElementById("crackg");
+            var stains = document.getElementById("stains");
+            var eyes = document.getElementById("eyes");
+            var world = document.getElementById("world");
+
+            var clicks = 0;
+            var level = 0;
+            var leaving = false;
+            var textTimer = null;
+            var ghostTimer = null;
+            var corrupt = 0;
+
+            function rand(a, b) { return a + Math.random() * (b - a); }
+
+            function el(parent, name, attrs) {
+                var n = document.createElementNS(SVG, name);
+                for (var k in attrs) n.setAttribute(k, attrs[k]);
+                parent.appendChild(n);
+                return n;
+            }
+
+            function setViewBox() {
+                world.setAttribute("viewBox", "0 0 " + window.innerWidth + " " + window.innerHeight);
+            }
+            setViewBox();
+            window.addEventListener("resize", setViewBox);
+
+            // draws one jagged crack; depth 2 = main, branches get thinner (ky flattens the vertical for the button)
+            function crack(svg, x, y, a, len, depth, sc, ky, gap) {
+                var d = "M" + x.toFixed(1) + " " + y.toFixed(1);
+                var t = 0, br = null;
+                while (t < len) {
+                    a += rand(-0.6, 0.6);
+                    var s = rand(0.4, 1) * sc;
+                    x += Math.cos(a) * s;
+                    y += Math.sin(a) * s * ky;
+                    t += s;
+                    d += " L" + x.toFixed(1) + " " + y.toFixed(1);
+                    if (depth > 0 && !br && Math.random() < 0.25) {
+                        br = [x, y, a + (Math.random() < 0.5 ? -1 : 1) * rand(0.6, 1.1), (len - t) * 0.7];
+                    }
+                }
+                if (gap && depth > 0) el(svg, "path", { "class": "gap g", d: d, pathLength: 1 });
+                el(svg, "path", { "class": (depth > 0 ? "main" : "hair") + " g", d: d, pathLength: 1 });
+                if (br) crack(svg, br[0], br[1], br[2], br[3], depth - 1, sc, ky, gap);
+            }
+
+            function addEye() {
+                var x = rand(14, 186), y = rand(8, 36);
+                var big = Math.random() < 0.4;
+                var rx = big ? 3.3 : 2.5, ry = big ? 1.7 : 1.25;
+                el(eyes, "ellipse", { "class": "void", cx: x.toFixed(1), cy: y.toFixed(1), rx: (rx + 1.4).toFixed(1), ry: (ry + 0.8).toFixed(1) });
+                var g = el(eyes, "g", { "class": "eye" });
+                g.style.animationDelay = (-rand(0, 4)).toFixed(2) + "s";
+                el(g, "ellipse", { "class": "sclera", cx: x.toFixed(1), cy: y.toFixed(1), rx: rx, ry: ry });
+                el(g, "circle", { "class": "iris pupil", cx: x.toFixed(1), cy: y.toFixed(1), r: (ry * 0.78).toFixed(2) });
+            }
+
+            // the text turns into random symbols, more of them each click, and keeps changing
+            var order = [];
+            for (var i = 0; i < BASE.length; i++) if (BASE.charAt(i) !== " ") order.push(i);
+            order.sort(function () { return Math.random() - 0.5; });
+
+            function scramble() {
+                var out = "";
+                for (var i = 0; i < BASE.length; i++) {
+                    var rank = order.indexOf(i);
+                    out += (rank !== -1 && rank < corrupt)
+                        ? GLYPHS.charAt(Math.floor(Math.random() * GLYPHS.length))
+                        : BASE.charAt(i);
+                }
+                glitch.textContent = out;
+                glitch.setAttribute("data-text", out);
+            }
+
+            function worsen() {
+                level++;
+                zone.style.setProperty("--lvl", level);
+
+                // new cracks on the button, a few more each click
+                var n = 2 + Math.floor(level / 3);
+                for (var k = 0; k < n; k++) {
+                    crack(crackg, rand(8, 192), rand(3, 41), rand(0, Math.PI * 2), rand(24, 52) + level * 3, 2, 7, 0.4, true);
+                }
+
+                // blood soaking into the face
+                el(stains, "ellipse", { cx: rand(10, 190).toFixed(1), cy: rand(6, 38).toFixed(1), rx: rand(10, 24).toFixed(1), ry: rand(7, 16).toFixed(1), fill: "url(#stain)" });
+
+                // eyes open in the cracks on clicks 1, 3, 5, 7, 8 and 9
+                if (level % 2 === 1 || level >= 8) addEye();
+
+                // from click 4 the whole button shakes on its own
+                if (level >= 4) link.classList.add("rough");
+
+                // from click 5 the cracks spread out of the button and across the page
+                if (level >= 5) {
+                    var r = btn.getBoundingClientRect();
+                    var m = level >= 8 ? 3 : 2;
+                    for (var j = 0; j < m; j++) {
+                        crack(world, rand(r.left, r.right), rand(r.top, r.bottom), rand(0, Math.PI * 2), rand(90, 230), 2, 14, 1, false);
+                    }
+                }
+
+                // the page itself slowly dims
+                var shade = Math.round(255 - level * 4.5);
+                var bg = "rgb(" + shade + "," + shade + "," + shade + ")";
+                document.documentElement.style.backgroundColor = bg;
+                document.body.style.backgroundColor = bg;
+
+                // more of the text is eaten away
+                corrupt = Math.floor(level * 0.7);
+                if (!textTimer) textTimer = setInterval(scramble, 140);
+
+                // the red ghost starts talking, with more words each click
+                if (!ghostTimer) {
+                    ghostTimer = setInterval(function () {
+                        var pool = WORDS.slice(0, Math.min(2 + level, WORDS.length));
+                        glitch.setAttribute("data-ghost", pool[Math.floor(Math.random() * pool.length)]);
+                    }, 700);
+                }
+
+                // the click before the last: the ghost freezes on one word
+                if (level === CLICKS_NEEDED - 1) {
+                    clearInterval(ghostTimer);
+                    glitch.setAttribute("data-ghost", "no");
+                }
+            }
+
+            function tremble() {
+                link.classList.remove("hit");
+                void link.offsetWidth;   // restarts the tremble
+                link.classList.add("hit");
+            }
+
+            link.addEventListener("animationend", function (e) {
+                if (e.target === link && e.animationName === "hit") link.classList.remove("hit");
+            });
+
+            // every pupil follows the cursor, only a little
+            document.addEventListener("mousemove", function (e) {
+                var pupils = document.querySelectorAll(".pupil");
+                for (var i = 0; i < pupils.length; i++) {
+                    var p = pupils[i];
+                    var r = p.parentNode.getBoundingClientRect();
+                    var dx = e.clientX - (r.left + r.width / 2);
+                    var dy = e.clientY - (r.top + r.height / 2);
+                    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+                    var pull = Math.min(len / 200, 1);
+                    p.setAttribute("transform",
+                        "translate(" + (dx / len * 1.3 * pull).toFixed(2) + " " + (dy / len * 0.4 * pull).toFixed(2) + ")");
+                }
+            });
+
+            link.addEventListener("click", function (e) {
+                e.preventDefault();
+                if (leaving) return;
+                clicks++;
+                tremble();
+
+                if (clicks < CLICKS_NEEDED) {
+                    worsen();
+                } else {
+                    // last click: it says one thing, then lets you through
+                    leaving = true;
+                    clearInterval(ghostTimer);
+                    glitch.setAttribute("data-ghost", "come");
+                    link.classList.add("go");
+                    setTimeout(function () {
+                        window.location.href = link.href;
+                    }, 900);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

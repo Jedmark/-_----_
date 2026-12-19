@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>%GO%oOo#$oO00000*&%</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+
+    <style>
+        html, body {
+            margin: 0;
+            background-color: #000;
+        }
+
+        /* only the page itself scrolls (not a hidden inner box) */
+        html { overflow-x: hidden; }
+
+        /* ---------- atmosphere layers ---------- */
+
+        /* the dark hallway: faded, gray, barely there, with a slow uneven flicker */
+        #bg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            z-index: 0;
+            opacity: 0.2;
+            filter: grayscale(1) contrast(1.15) brightness(0.8);
+            pointer-events: none;
+            animation: bg-flicker 7s infinite;
+            transition: opacity 0.12s;
+        }
+
+        #bg.pop { opacity: 0.34; }
+
+        @keyframes bg-flicker {
+            0%, 100% { opacity: 0.2; }
+            42%      { opacity: 0.2; }
+            43%      { opacity: 0.08; }
+            45%      { opacity: 0.24; }
+            47%      { opacity: 0.1; }
+            50%      { opacity: 0.2; }
+            81%      { opacity: 0.2; }
+            82%      { opacity: 0.05; }
+            84%      { opacity: 0.2; }
+        }
+
+        /* a dim red glow in the middle that slowly breathes */
+        #fog {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: radial-gradient(ellipse at 50% 45%, rgba(120, 10, 10, 0.28), transparent 60%);
+            animation: breathe 8s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { opacity: 0.45; transform: scale(1); }
+            50%      { opacity: 1;    transform: scale(1.12); }
+        }
+
+        /* dark edges, like looking down a tunnel */
+        #vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.88) 100%);
+        }
+
+        /* faint film grain that crawls */
+        #grain {
+            position: fixed;
+            inset: -50%;
+            z-index: 3;
+            pointer-events: none;
+            opacity: 0.1;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+            animation: grain 0.8s steps(1) infinite;
+        }
+
+        @keyframes grain {
+            0%   { transform: translate(0, 0); }
+            20%  { transform: translate(-6%, 4%); }
+            40%  { transform: translate(5%, -7%); }
+            60%  { transform: translate(-4%, -3%); }
+            80%  { transform: translate(7%, 5%); }
+            100% { transform: translate(0, 0); }
+        }
+
+        /* faint scanlines */
+        #scan {
+            position: fixed;
+            inset: 0;
+            z-index: 4;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.22) 0px,
+                rgba(0, 0, 0, 0.22) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+        }
+
+        /* ---------- content ---------- */
+
+        #stage {
+            position: relative;
+            z-index: 5;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-family: "Special Elite", "Courier New", monospace;
+            font-weight: normal;
+            font-size: clamp(26px, 2.4vw + 18px, 76px);
+            max-width: 100%;
+            overflow-wrap: break-word;
+            text-wrap: balance;
+            line-height: 1;
+            letter-spacing: 0.04em;
+            color: #a52a2a;
+            animation: glow 5s infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 18px rgba(165, 42, 42, 0.35); }
+            50%      { text-shadow: 0 0 30px rgba(165, 42, 42, 0.6), 0 0 70px rgba(120, 0, 0, 0.35); }
+        }
+
+        /* every letter waits invisible, so the text never shifts while it appears */
+        h1 span {
+            opacity: 0;
+            transition: opacity 0.9s ease-in;
+        }
+
+        h1 span.on { opacity: 1; }
+
+        /* during a static burst a letter drops out for a moment (no movement) */
+        h1 span.flick {
+            opacity: 0.25;
+            color: #cfcfcf;
+            transition: none;
+        }
+
+        /* the buttons stay hidden until the last letter is in */
+        #go {
+            margin-top: clamp(40px, 9vh, 100px);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(16px, 4vw, 40px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1.8s ease-in, visibility 0s linear 1.8s;
+        }
+
+        #go.show {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 1.8s ease-in;
+        }
+
+        #go a {
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        #go button {
+            background: rgba(0, 0, 0, 0.55);
+            color: #a52a2a;
+            border: 1px solid #5a1a1a;
+            padding: clamp(14px, 3vw, 20px) clamp(32px, 8vw, 64px);
+            font-family: "Special Elite", "Courier New", monospace;
+            font-size: clamp(18px, 3.4vw, 26px);
+            letter-spacing: 0.12em;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            transition: color 0.5s, border-color 0.5s, text-shadow 0.5s;
+        }
+
+        #go button.flick {
+            opacity: 0.3;
+            color: #cfcfcf;
+            transition: none;
+        }
+
+        #go button:hover,
+        #go button:focus-visible {
+            color: #d00000;
+            border-color: #a52a2a;
+            text-shadow: 0 0 10px rgba(208, 0, 0, 0.6);
+            outline: none;
+        }
+
+        /* the button shakes every time it is clicked */
+        #go button.shake {
+            animation: shake 0.6s linear;
+        }
+
+        @keyframes shake {
+            0%   { transform: translate(0, 0) rotate(0deg); }
+            10%  { transform: translate(-6px, 2px) rotate(-1.5deg); }
+            20%  { transform: translate(5px, -3px) rotate(1.5deg); }
+            30%  { transform: translate(-7px, -2px) rotate(-1deg); }
+            40%  { transform: translate(6px, 3px) rotate(1.2deg); }
+            50%  { transform: translate(-5px, 1px) rotate(-1.5deg); }
+            60%  { transform: translate(6px, -2px) rotate(1deg); }
+            70%  { transform: translate(-4px, 3px) rotate(-0.8deg); }
+            80%  { transform: translate(3px, -2px) rotate(0.8deg); }
+            90%  { transform: translate(-2px, 1px) rotate(-0.4deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        /* the "wrong choice" message under the buttons (space is reserved so nothing shifts) */
+        #msg {
+            margin: clamp(20px, 4vh, 40px) 0 0;
+            min-height: 1.5em;
+            font-family: "Special Elite", "Courier New", monospace;
+            font-size: clamp(16px, 3vw, 24px);
+            letter-spacing: 0.08em;
+            color: #d00000;
+            text-shadow: 0 0 12px rgba(208, 0, 0, 0.55);
+            opacity: 0;
+        }
+
+        #msg.show {
+            opacity: 1;
+            animation: msg-in 0.5s steps(1);
+        }
+
+        /* the message stutters in, like a bad signal */
+        @keyframes msg-in {
+            0%   { opacity: 0; }
+            15%  { opacity: 1; }
+            30%  { opacity: 0.2; }
+            45%  { opacity: 1; }
+            60%  { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        /* ---------- white static burst (sits on top of everything) ---------- */
+
+        #static {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            pointer-events: none;
+            opacity: 0;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='1' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  9 0 0 0 -4.4'/></filter><rect width='100%25' height='100%25' filter='url(%23s)'/></svg>");
+        }
+
+        #static.on { opacity: 0.4; }
+
+        /* a thin bright line that cuts across the screen during a burst */
+        #line {
+            position: fixed;
+            left: 0;
+            right: 0;
+            height: 3px;
+            z-index: 11;
+            pointer-events: none;
+            background: rgba(255, 255, 255, 0.55);
+            opacity: 0;
+        }
+
+        #line.on { opacity: 1; }
+
+        /* no animation for people who turn it off on their device */
+        @media (prefers-reduced-motion: reduce) {
+            #bg,
+            #fog,
+            #grain,
+            h1,
+            #go button.shake,
+            #msg.show {
+                animation: none;
+            }
+            h1 span,
+            #go,
+            #go.show {
+                transition: none;
+            }
+            #static,
+            #line {
+                display: none;
+            }
+        }
+            /* a phone held sideways: the screen is very short, so shrink things until nothing is cut off */
+        @media (max-height: 520px) and (orientation: landscape) {
+            h1 { font-size: clamp(22px, 7vh, 44px); line-height: 1.15; }
+            #stage { padding-top: 12px; padding-bottom: 12px; }
+            #go { margin-top: 16px; }
+        }
+    </style>
+
+    <!-- without JavaScript, show everything straight away -->
+    <noscript>
+        <style>
+            h1 span { opacity: 1; }
+            #go { opacity: 1; visibility: visible; }
+        </style>
+    </noscript>
+</head>
+<body>
+    <img id="bg" src="https://media1.tenor.com/m/AyPFibkG51oAAAAC/dark-hallway.gif" alt="" aria-hidden="true" referrerpolicy="no-referrer" onerror="this.style.display='none'">
+    <div id="fog"></div>
+    <div id="vignette"></div>
+    <div id="grain"></div>
+    <div id="scan"></div>
+
+    <div id="stage">
+        <h1 id="title" aria-label="You ran, where to go"><span aria-hidden="true">Y</span><span aria-hidden="true">o</span><span aria-hidden="true">u</span><span aria-hidden="true"> </span><span aria-hidden="true">r</span><span aria-hidden="true">a</span><span aria-hidden="true">n</span><span aria-hidden="true">,</span><span aria-hidden="true"> </span><span aria-hidden="true">w</span><span aria-hidden="true">h</span><span aria-hidden="true">e</span><span aria-hidden="true">r</span><span aria-hidden="true">e</span><span aria-hidden="true"> </span><span aria-hidden="true">t</span><span aria-hidden="true">o</span><span aria-hidden="true"> </span><span aria-hidden="true">g</span><span aria-hidden="true">o?</span></h1>
+
+        <div id="go">
+            <!-- WRONG choice: no link, it just shows the message and stays here -->
+            <button id="btn-left" type="button">Turn left</button>
+
+            <!-- RIGHT choice: this is the one that proceeds to the next page -->
+            <a href="index71.html"><button id="btn-right" type="button">Turn Right</button></a>
+        </div>
+
+        <p id="msg" aria-live="polite"></p>
+    </div>
+
+    <div id="static"></div>
+    <div id="line"></div>
+
+    <script>
+        (function () {
+            var letters = document.querySelectorAll("#title span");
+            var go = document.getElementById("go");
+            var btnLeft = document.getElementById("btn-left");     // wrong choice
+            var btnRight = document.getElementById("btn-right");   // right choice
+            var goLink = go.querySelector("a");                    // holds the next page's address
+            var msg = document.getElementById("msg");
+            var bg = document.getElementById("bg");
+            var stat = document.getElementById("static");
+            var line = document.getElementById("line");
+            var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            // ADDED: two choices. "Turn Right" is the right one and goes to the next page.
+            // "Turn left" is wrong: it shakes, shows the message and stays on this page.
+            var SHAKE_TIME = 600;     // ms, same as the shake animation in the CSS
+            var leaving = false;
+
+            function shake(btn) {
+                // restart the shake (works even if it was already shaking)
+                btn.classList.remove("shake");
+                void btn.offsetWidth;
+                btn.classList.add("shake");
+                setTimeout(function () { btn.classList.remove("shake"); }, SHAKE_TIME);
+            }
+
+            // wrong choice
+            btnLeft.addEventListener("click", function () {
+                if (leaving) return;
+                shake(btnLeft);
+
+                // show the message, and restart its stutter if it is already showing
+                msg.textContent = "Wrong Choice, Choose Again.";
+                msg.classList.remove("show");
+                void msg.offsetWidth;
+                msg.classList.add("show");
+            });
+
+            // right choice
+            goLink.addEventListener("click", function (e) {
+                // never follow the link by itself; we send the person on after the shake
+                e.preventDefault();
+
+                if (leaving) return;
+                leaving = true;
+
+                msg.classList.remove("show");
+                shake(btnRight);
+
+                // let the shake finish, then go
+                setTimeout(function () { window.location.href = goLink.href; }, SHAKE_TIME);
+            });
+            // END ADDED
+
+            if (reduce) {
+                for (var k = 0; k < letters.length; k++) letters[k].classList.add("on");
+                go.classList.add("show");
+                return;
+            }
+
+            var i = 0;
+
+            // ADDED: letters randomly turn into symbols after the text is fully shown
+            var symbols = ["*", "%", "#", "!", "-", "_"];
+            var originals = [];
+            var changing = [];
+            for (var o = 0; o < letters.length; o++) {
+                originals.push(letters[o].textContent);
+                changing.push(false);
+            }
+
+            function corruptLetter(idx) {
+                if (changing[idx]) return;
+                changing[idx] = true;
+                var swaps = 2 + Math.floor(Math.random() * 4);   // 2 to 5 symbol changes
+                var s = 0;
+
+                function step() {
+                    if (s < swaps) {
+                        letters[idx].textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                        s++;
+                        setTimeout(step, 40 + Math.random() * 90);       // quicker symbol flips
+                    } else {
+                        // stays a symbol for a moment, then turns back
+                        setTimeout(function () {
+                            letters[idx].textContent = originals[idx];
+                            changing[idx] = false;
+                        }, 100 + Math.random() * 600);                   // shorter hold
+                    }
+                }
+                step();
+            }
+
+            function corruptRound() {
+                var count = 1 + Math.floor(Math.random() * 2);   // 1 or 2 letters
+                var tries = 0;
+                while (count > 0 && tries < 12) {
+                    var idx = Math.floor(Math.random() * letters.length);
+                    tries++;
+                    // skip the spaces between the words
+                    if (!changing[idx] && originals[idx] !== " ") {
+                        corruptLetter(idx);
+                        count--;
+                    }
+                }
+                setTimeout(corruptRound, 900 + Math.random() * 2000);    // rounds come more often
+            }
+            // END ADDED
+
+            function next() {
+                if (i < letters.length) {
+                    letters[i].classList.add("on");
+                    i++;
+                    // uneven pacing so it feels like something is typing (faster now)
+                    setTimeout(next, 110 + Math.random() * 180);
+                } else {
+                    // a pause after the last letter, then the buttons show up
+                    setTimeout(function () { go.classList.add("show"); }, 1100);
+                    // ADDED: once the last letter has fully faded in, start the symbol effect
+                    setTimeout(corruptRound, 1500);
+                }
+            }
+
+            // a short silence before the first letter
+            setTimeout(next, 900);
+
+            // a short burst of white static: a few quick frames, then gone
+            function burst() {
+                var frames = 3 + Math.floor(Math.random() * 3);   // 3 to 5 frames
+                var f = 0;
+
+                // one or two letters (and sometimes one of the buttons) drop out, nothing moves
+                var hit = [];
+                var n = 1 + Math.floor(Math.random() * 2);
+                for (var a = 0; a < n; a++) {
+                    var l = letters[Math.floor(Math.random() * letters.length)];
+                    if (l.classList.contains("on")) { l.classList.add("flick"); hit.push(l); }
+                }
+                if (go.classList.contains("show") && Math.random() < 0.4) {
+                    var pick = Math.random() < 0.5 ? btnLeft : btnRight;
+                    pick.classList.add("flick");
+                    hit.push(pick);
+                }
+
+                bg.classList.add("pop");
+
+                function frame() {
+                    if (f < frames) {
+                        // the noise jumps to a new spot each frame, so it looks like moving static
+                        stat.style.backgroundPosition = Math.floor(Math.random() * 300) + "px " + Math.floor(Math.random() * 300) + "px";
+                        stat.classList.add("on");
+                        line.style.top = (Math.random() * 100).toFixed(1) + "%";
+                        line.classList.toggle("on", Math.random() < 0.6);
+                        f++;
+                        setTimeout(frame, 45 + Math.random() * 40);
+                    } else {
+                        stat.classList.remove("on");
+                        line.classList.remove("on");
+                        bg.classList.remove("pop");
+                        for (var h = 0; h < hit.length; h++) hit[h].classList.remove("flick");
+                        setTimeout(burst, 3500 + Math.random() * 5500);
+                    }
+                }
+                frame();
+            }
+
+            setTimeout(burst, 5000);
+        })();
+    </script>
+</body>
+</html>

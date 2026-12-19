@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>file:///C:/Users/Null/Website/%25%5E%26%5E%26(-_%20W3B/html/html</title>
+    <style>
+        :root {
+            /* these grow smoothly with the screen: phone -> tablet -> laptop -> widescreen */
+            --btn-font: clamp(18px, 0.9vw + 16px, 40px);
+            --btn-pad-y: clamp(20px, 1.2vw + 14px, 44px);
+            --btn-pad-x: clamp(28px, 6.5vw, 130px);
+            --btn-spacing: clamp(4px, 0.4vw + 3px, 14px);
+        }
+
+        /* a phone held sideways: the screen is very short, so tighten the button */
+        @media (max-height: 520px) and (orientation: landscape) {
+            :root {
+                --btn-pad-y: 14px;
+                --btn-font: clamp(16px, 4.5vh, 24px);
+            }
+        }
+
+        html, body {
+            margin: 0;
+            height: 100%;
+            background-color: white;
+        }
+
+        #button-zone {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #button-zone a {
+            display: inline-block;
+            text-decoration: none;
+            max-width: 100%;
+            transition: filter 0.6s;
+        }
+
+        #button-zone a:hover {
+            filter: drop-shadow(0 0 22px rgba(139, 0, 0, 0.45));
+        }
+
+        /* tremble on each click */
+        #button-zone a.hit {
+            animation: hit 0.22s steps(2);
+        }
+
+        @keyframes hit {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-4px, 2px); }
+            50% { transform: translate(4px, -2px); }
+            75% { transform: translate(-2px, 1px); }
+        }
+
+        /* the corrupted gray button */
+        #eerie-btn {
+            position: relative;
+            isolation: isolate;
+            color: #8a8a8a;
+            border: 1px solid #bdbdbd;
+            padding: var(--btn-pad-y) var(--btn-pad-x);
+            font-family: "Courier New", monospace;
+            font-size: var(--btn-font);
+            letter-spacing: var(--btn-spacing);
+            text-transform: lowercase;
+            cursor: pointer;
+            outline: none;
+            max-width: 100%;
+
+            background:
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(0, 0, 0, 0.06) 0px,
+                    rgba(0, 0, 0, 0.06) 1px,
+                    transparent 1px,
+                    transparent 4px
+                ),
+                linear-gradient(180deg, #dcdcdc, #c4c4c4);
+
+            /* jagged, broken edges */
+            clip-path: polygon(
+                0 0, 7% 0, 8% 5%, 28% 5%, 29% 0,
+                100% 0, 100% 62%, 98.5% 64%, 98.5% 100%,
+                64% 100%, 63% 94%, 41% 94%, 40% 100%,
+                0 100%
+            );
+
+            transition: color 0.6s, border-color 0.6s, background 0.6s, text-shadow 0.6s;
+            animation: eerie-flicker 5s infinite;
+        }
+
+        /* static noise blocks */
+        #eerie-btn::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                linear-gradient(#a9a9a9, #a9a9a9) 12% 22% / 7% 6% no-repeat,
+                linear-gradient(#f4f4f4, #f4f4f4) 31% 70% / 10% 5% no-repeat,
+                linear-gradient(#9c9c9c, #9c9c9c) 58% 18% / 5% 9% no-repeat,
+                linear-gradient(#b8b8b8, #b8b8b8) 76% 62% / 12% 6% no-repeat,
+                linear-gradient(#f0f0f0, #f0f0f0) 90% 28% / 4% 12% no-repeat,
+                linear-gradient(#a2a2a2, #a2a2a2) 3% 78% / 6% 5% no-repeat;
+            opacity: 0.7;
+            animation: noise-shift 3s steps(1) infinite;
+        }
+
+        /* the gray bar that tears across the button */
+        #eerie-btn::before {
+            content: "";
+            position: absolute;
+            left: -6px;
+            right: -6px;
+            top: 30%;
+            height: 12%;
+            z-index: -1;
+            pointer-events: none;
+            background: linear-gradient(90deg, #a5a5a5, #c8c8c8 40%, #9a9a9a);
+            opacity: 0;
+            animation: slice 4s infinite;
+        }
+
+        /* the cracks: already there, static */
+        .cracks {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .cracks path {
+            fill: none;
+            stroke-linejoin: miter;
+            stroke-linecap: square;
+            transition: stroke 0.5s, fill 0.5s;
+        }
+
+        .cracks .main { stroke: #3d3d3d; stroke-width: 0.9; }
+        .cracks .edge { stroke: #ffffff; stroke-width: 0.6; transform: translate(0.7px, 0.7px); }
+        .cracks .hair { stroke: #5c5c5c; stroke-width: 0.5; }
+
+        /* the gap in the main crack: black, with a faint red glow bleeding out */
+        .cracks .slit {
+            fill: #070707;
+            stroke: none;
+            filter: drop-shadow(0 0 1.2px #5a0000);
+        }
+
+        .cracks .void {
+            fill: #070707;
+            stroke: none;
+        }
+
+        /* extra cracks that appear on the first click */
+        #more { display: none; }
+
+        /* after the first click: more cracks, wider gap, eye stays open */
+        #eerie-btn.broken #more { display: inline; }
+        #eerie-btn.broken .slit { stroke: #070707; stroke-width: 1.8; }
+        #eerie-btn.broken #eye { animation: none; transform: scaleY(1); }
+
+        /* the eye inside the gap: closed to a thin line, opens during the glitch */
+        #eye {
+            transform-box: fill-box;
+            transform-origin: center;
+            transform: scaleY(0.07);
+            transition: transform 0.35s;
+            animation: eye-watch 4s infinite;
+        }
+
+        #eye .sclera { fill: #c9c4c4; }
+        #eye .iris   { fill: #150000; stroke: #8b0000; stroke-width: 0.35; }
+
+        @keyframes eye-watch {
+            0%, 86%, 100% { transform: scaleY(0.07); }
+            88%, 95%      { transform: scaleY(1); }
+            97%           { transform: scaleY(0.07); }
+        }
+
+        #eerie-btn:hover {
+            color: #8b0000;
+            border-color: #8f8f8f;
+            background:
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(0, 0, 0, 0.1) 0px,
+                    rgba(0, 0, 0, 0.1) 1px,
+                    transparent 1px,
+                    transparent 3px
+                ),
+                linear-gradient(180deg, #b4b4b4, #969696);
+            text-shadow: 0 0 6px rgba(139, 0, 0, 0.5);
+            animation: none;
+        }
+
+        /* on hover the cracks turn red, the gap goes darker red, the eye opens */
+        #eerie-btn:hover .cracks .main { stroke: #7a0000; }
+        #eerie-btn:hover .cracks .hair { stroke: #8b3a3a; }
+        #eerie-btn:hover .cracks .slit,
+        #eerie-btn:hover .cracks .void { fill: #1c0000; }
+        #eerie-btn:hover #eye { animation: none; transform: scaleY(1); }
+
+        @keyframes eerie-flicker {
+            0%, 100% { opacity: 0.85; }
+            45%      { opacity: 0.85; }
+            47%      { opacity: 0.35; }
+            50%      { opacity: 0.95; }
+            53%      { opacity: 0.4; }
+            56%      { opacity: 0.85; }
+        }
+
+        @keyframes slice {
+            0%, 80%, 100% { opacity: 0; transform: translateX(0); }
+            82% { opacity: 1; top: 22%; transform: translateX(-10px); }
+            85% { opacity: 1; top: 55%; transform: translateX(12px); }
+            88% { opacity: 1; top: 40%; transform: translateX(-6px); }
+            91% { opacity: 0; transform: translateX(0); }
+        }
+
+        @keyframes noise-shift {
+            0%   { transform: translate(0, 0); }
+            25%  { transform: translate(3px, -2px); }
+            50%  { transform: translate(-4px, 1px); }
+            75%  { transform: translate(2px, 3px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        /* glitching text inside the button */
+        .glitch {
+            position: relative;
+            display: inline-block;
+            animation: glitch-main 4s infinite;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* red ghost says something else */
+        .glitch::before {
+            content: attr(data-ghost);
+            color: #b30000;
+            animation: glitch-a 4s infinite;
+        }
+
+        /* teal ghost */
+        .glitch::after {
+            content: attr(data-text);
+            color: #2a8a8a;
+            animation: glitch-b 4s infinite 0.15s;
+        }
+
+        @keyframes glitch-main {
+            0%, 87%, 100% { transform: translate(0); }
+            89% { transform: translate(3px, 0) skewX(8deg); }
+            91% { transform: translate(-3px, 1px); }
+            93% { transform: translate(2px, -1px) skewX(-6deg); }
+            95% { transform: translate(0); }
+        }
+
+        @keyframes glitch-a {
+            0%, 87%, 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: translate(0); }
+            88% { opacity: 1; clip-path: inset(10% 0 60% 0); transform: translate(-6px, 0); }
+            90% { clip-path: inset(55% 0 15% 0); transform: translate(6px, 0); }
+            92% { clip-path: inset(30% 0 40% 0); transform: translate(-4px, 1px); }
+            94% { clip-path: inset(70% 0 5% 0); transform: translate(4px, 0); }
+            96% { opacity: 0; }
+        }
+
+        @keyframes glitch-b {
+            0%, 87%, 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: translate(0); }
+            88% { opacity: 1; clip-path: inset(60% 0 10% 0); transform: translate(6px, 0); }
+            90% { clip-path: inset(5% 0 70% 0); transform: translate(-6px, 1px); }
+            92% { clip-path: inset(40% 0 30% 0); transform: translate(4px, 0); }
+            94% { clip-path: inset(20% 0 55% 0); transform: translate(-4px, 0); }
+            96% { opacity: 0; }
+        }
+
+        /* constant, angrier glitch on hover */
+        #eerie-btn:hover .glitch,
+        #eerie-btn:hover .glitch::before,
+        #eerie-btn:hover .glitch::after {
+            animation-duration: 0.9s;
+        }
+
+        #eerie-btn:hover::before { animation-duration: 1.2s; }
+        #eerie-btn:hover .glitch::before { color: #d00000; }
+        #eerie-btn:hover .glitch::after  { color: #1a9a9a; }
+
+        /* reduced motion: still button, no tremble */
+        @media (prefers-reduced-motion: reduce) {
+            #eerie-btn,
+            #eerie-btn::before,
+            #eerie-btn::after,
+            .glitch,
+            .glitch::before,
+            .glitch::after,
+            #eye,
+            #button-zone a.hit {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="button-zone">
+        <a id="next-link" href="index25.html"><button id="eerie-btn">
+            <svg class="cracks" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true">
+                <!-- the gap in the main crack -->
+                <path class="slit" d="M100 0 L96 5 L104 10 L97 16 L106 22 L99 28 L108 35 L103 40 L109 44 L112.6 44 L106.4 40 L111.4 35 L101.6 28 L108.6 22 L99.2 16 L106.2 10 L97.8 5 L101.5 0 Z"/>
+                <ellipse class="void" cx="107.2" cy="37.5" rx="4.8" ry="2.6"/>
+
+                <!-- the eye in the gap -->
+                <g id="eye">
+                    <ellipse class="sclera" cx="107.2" cy="37.5" rx="3.3" ry="1.7"/>
+                    <circle id="pupil" class="iris" cx="107.2" cy="37.5" r="1.3"/>
+                </g>
+
+                <!-- pale edge line and cracks -->
+                <path class="edge" d="M100 0 L96 5 L104 10 L97 16 L106 22 L99 28 L108 35 L103 40 L109 44"/>
+                <path class="main" d="M100 0 L96 5 L104 10 L97 16 L106 22 L99 28 L108 35 L103 40 L109 44"/>
+                <path class="main" d="M104 10 L120 12 L128 19 L146 21 L158 28 L178 30 L200 37"/>
+                <path class="main" d="M97 16 L80 19 L72 26 L52 28 L40 35 L18 38 L0 44"/>
+                <path class="main" d="M99 28 L84 33 L78 44"/>
+                <path class="main" d="M106 22 L122 27 L130 34"/>
+                <path class="hair" d="M120 12 L126 5 L138 0"/>
+                <path class="hair" d="M146 21 L152 14 L166 11"/>
+                <path class="hair" d="M52 28 L48 21 L34 19"/>
+                <path class="hair" d="M158 28 L162 35 L174 40"/>
+
+                <!-- extra cracks, hidden until the first click -->
+                <g id="more">
+                    <path class="main" d="M128 19 L136 8 L150 6 L160 0"/>
+                    <path class="main" d="M72 26 L66 36 L56 40 L50 44"/>
+                    <path class="main" d="M158 28 L170 22 L186 24 L200 18"/>
+                    <path class="main" d="M52 28 L38 22 L20 24 L0 16"/>
+                    <path class="main" d="M130 34 L142 40 L150 44"/>
+                    <path class="main" d="M84 33 L70 40 L60 44"/>
+                    <path class="hair" d="M136 8 L132 0"/>
+                    <path class="hair" d="M20 24 L14 32 L6 34"/>
+                    <path class="hair" d="M186 24 L190 32 L200 34"/>
+                </g>
+            </svg>
+            <span class="glitch" data-text="dig deeper" data-ghost="turn back">dig deeper</span>
+        </button></a>
+    </div>
+
+    <script>
+        (function () {
+            var link = document.getElementById("next-link");
+            var btn = document.getElementById("eerie-btn");
+            var eye = document.getElementById("eye");
+            var pupil = document.getElementById("pupil");
+            var clicks = 0;
+            var leaving = false;
+
+            // the pupil follows the cursor, only a little
+            document.addEventListener("mousemove", function (e) {
+                var r = eye.getBoundingClientRect();
+                var dx = e.clientX - (r.left + r.width / 2);
+                var dy = e.clientY - (r.top + r.height / 2);
+                var len = Math.sqrt(dx * dx + dy * dy) || 1;
+                var pull = Math.min(len / 200, 1);
+                pupil.setAttribute("transform",
+                    "translate(" + (dx / len * 1.6 * pull).toFixed(2) + " " + (dy / len * 0.5 * pull).toFixed(2) + ")");
+            });
+
+            function tremble() {
+                link.classList.remove("hit");
+                void link.offsetWidth;   // restarts the tremble
+                link.classList.add("hit");
+            }
+
+            // two clicks: the first breaks it further, the second goes through
+            link.addEventListener("click", function (e) {
+                e.preventDefault();
+                if (leaving) return;
+                clicks++;
+                tremble();
+
+                if (clicks === 1) {
+                    btn.classList.add("broken");
+                } else {
+                    leaving = true;
+                    setTimeout(function () {
+                        window.location.href = link.href;
+                    }, 700);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

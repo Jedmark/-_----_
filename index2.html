@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>file:///C:/Users/Null/Website/%25%5E%26%5E%26(-_%20W3B/html/html</title>
+    <style>
+        :root {
+            /* these grow smoothly with the screen: phone -> tablet -> laptop -> widescreen */
+            --btn-font: clamp(18px, 0.9vw + 16px, 40px);
+            --btn-pad-y: clamp(20px, 1.2vw + 14px, 44px);
+            --btn-pad-x: clamp(28px, 6.5vw, 130px);
+            --btn-spacing: clamp(4px, 0.4vw + 3px, 14px);
+        }
+
+        /* a phone held sideways: the screen is very short, so tighten the button */
+        @media (max-height: 520px) and (orientation: landscape) {
+            :root {
+                --btn-pad-y: 14px;
+                --btn-font: clamp(16px, 4.5vh, 24px);
+            }
+        }
+
+        html, body {
+            margin: 0;
+            height: 100%;
+            background-color: white;
+        }
+
+        /* centers the button in the middle of the screen */
+        #button-zone {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #button-zone a {
+            text-decoration: none;
+            max-width: 100%;
+        }
+
+        #eerie-btn {
+            background: transparent;
+            color: #c4c4c4;
+            border: 1px solid #ececec;
+            padding: var(--btn-pad-y) var(--btn-pad-x);
+            font-family: "Courier New", monospace;
+            font-size: var(--btn-font);
+            letter-spacing: var(--btn-spacing);
+            text-transform: lowercase;
+            cursor: pointer;
+            outline: none;
+            max-width: 100%;
+            transition: color 0.6s, border-color 0.6s, box-shadow 0.6s, text-shadow 0.6s;
+            animation: eerie-flicker 5s infinite;
+        }
+
+        #eerie-btn:hover {
+            color: #8b0000;
+            border-color: #c9a0a0;
+            box-shadow: 0 0 40px rgba(139, 0, 0, 0.25), inset 0 0 25px rgba(139, 0, 0, 0.1);
+            text-shadow: 0 0 6px rgba(139, 0, 0, 0.5);
+            animation: none;
+        }
+
+        @keyframes eerie-flicker {
+            0%, 100% { opacity: 0.8; }
+            45%      { opacity: 0.8; }
+            47%      { opacity: 0.3; }
+            50%      { opacity: 0.9; }
+            53%      { opacity: 0.35; }
+            56%      { opacity: 0.8; }
+        }
+
+        /* glitching text inside the button */
+        .glitch {
+            position: relative;
+            display: inline-block;
+            animation: glitch-main 4s infinite;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* red ghost */
+        .glitch::before {
+            color: #b30000;
+            animation: glitch-a 4s infinite;
+        }
+
+        /* teal ghost */
+        .glitch::after {
+            color: #2a8a8a;
+            animation: glitch-b 4s infinite 0.15s;
+        }
+
+        @keyframes glitch-main {
+            0%, 87%, 100% { transform: translate(0); }
+            89% { transform: translate(3px, 0) skewX(8deg); }
+            91% { transform: translate(-3px, 1px); }
+            93% { transform: translate(2px, -1px) skewX(-6deg); }
+            95% { transform: translate(0); }
+        }
+
+        @keyframes glitch-a {
+            0%, 87%, 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: translate(0); }
+            88% { opacity: 1; clip-path: inset(10% 0 60% 0); transform: translate(-6px, 0); }
+            90% { clip-path: inset(55% 0 15% 0); transform: translate(6px, 0); }
+            92% { clip-path: inset(30% 0 40% 0); transform: translate(-4px, 1px); }
+            94% { clip-path: inset(70% 0 5% 0); transform: translate(4px, 0); }
+            96% { opacity: 0; }
+        }
+
+        @keyframes glitch-b {
+            0%, 87%, 100% { opacity: 0; clip-path: inset(0 0 0 0); transform: translate(0); }
+            88% { opacity: 1; clip-path: inset(60% 0 10% 0); transform: translate(6px, 0); }
+            90% { clip-path: inset(5% 0 70% 0); transform: translate(-6px, 1px); }
+            92% { clip-path: inset(40% 0 30% 0); transform: translate(4px, 0); }
+            94% { clip-path: inset(20% 0 55% 0); transform: translate(-4px, 0); }
+            96% { opacity: 0; }
+        }
+
+        /* constant, angrier glitch on hover */
+        #eerie-btn:hover .glitch,
+        #eerie-btn:hover .glitch::before,
+        #eerie-btn:hover .glitch::after {
+            animation-duration: 0.9s;
+        }
+
+        #eerie-btn:hover .glitch::before { color: #d00000; }
+        #eerie-btn:hover .glitch::after  { color: #1a9a9a; }
+
+        /* people who turn off animations on their device get a still button */
+        @media (prefers-reduced-motion: reduce) {
+            #eerie-btn,
+            .glitch,
+            .glitch::before,
+            .glitch::after {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="button-zone">
+        <a href="index21.html"><button id="eerie-btn"><span class="glitch" data-text="dig deeper">dig deeper</span></button></a>
+    </div>
+</body>
+</html>

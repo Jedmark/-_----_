@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>file:///C:/Null/Null/Null/%%5E&%5E&(-_%20W3B/html/html</title>
+</head>
+<body style="margin:0; min-height:100vh; background-color:#202124; font-family:'Segoe UI', Tahoma, Arial, sans-serif; color:#9aa0a6; -webkit-text-size-adjust:100%; overflow-x:hidden;">
+
+    <div style="padding:clamp(80px, 18vh, 163px) clamp(24px, 10vw, 140px) 40px clamp(24px, 10vw, 140px); box-sizing:border-box; max-width:900px;">
+
+        <!-- sad file icon -->
+        <svg width="48" height="56" viewBox="0 0 48 56" style="display:block; width:clamp(40px, 6vw, 56px); height:auto; fill:#9aa0a6;" aria-hidden="true">
+            <rect x="0"  y="0"  width="28" height="4"/>
+            <rect x="0"  y="0"  width="4"  height="56"/>
+            <rect x="0"  y="52" width="48" height="4"/>
+            <rect x="44" y="16" width="4"  height="40"/>
+            <rect x="28" y="0"  width="4"  height="4"/>
+            <rect x="32" y="4"  width="4"  height="4"/>
+            <rect x="36" y="8"  width="4"  height="4"/>
+            <rect x="40" y="12" width="4"  height="4"/>
+            <rect x="28" y="4"  width="4"  height="12"/>
+            <rect x="28" y="12" width="16" height="4"/>
+            <rect x="16" y="24" width="4"  height="4"/>
+            <rect x="28" y="24" width="4"  height="4"/>
+            <rect x="20" y="36" width="8"  height="4"/>
+            <rect x="16" y="40" width="4"  height="4"/>
+            <rect x="28" y="40" width="4"  height="4"/>
+        </svg>
+
+        <h1 style="margin:clamp(36px, 7vh, 62px) 0 0 0; font-size:clamp(22px, 4.2vw, 36px); font-weight:600; line-height:1.3; color:#9aa0a6;">Your file couldn’t be accessed</h1>
+
+        <p style="margin:22px 0 0 0; font-size:clamp(16px, 2.8vw, 22px); line-height:1.5; color:#9aa0a6;">It may have been moved, edited, or deleted.</p>
+
+        <p style="margin:22px 0 0 0; font-size:clamp(13px, 2vw, 16px); letter-spacing:0.2px; color:#9aa0a6;">ERR_FILE_NOT_FOUND</p>
+
+    </div>
+
+    <!-- empty space so the page scrolls -->
+    <div style="height:160vh;" aria-hidden="true"></div>
+
+    <!-- the big button at the very bottom -->
+    <div style="text-align:center; box-sizing:border-box; padding:0 clamp(16px, 5vw, 60px) calc(24px + env(safe-area-inset-bottom, 0px)) clamp(16px, 5vw, 60px);">
+        <a href="index4.html" style="text-decoration:none; display:inline-block; max-width:100%;"><button id="go-btn"
+            style="display:block; box-sizing:border-box; max-width:100%; background-color:#202124; color:#5a5d62; border:1px solid #3a3b3f; border-radius:4px; outline:none; padding:clamp(26px, 6vw, 56px) clamp(20px, 8vw, 110px); font-family:inherit; font-size:clamp(17px, 4.4vw, 30px); line-height:1.35; letter-spacing:clamp(0.5px, 0.2vw, 2px); white-space:normal; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; transition:color 1s, border-color 1s;"
+            onmouseover="hot(this)" onmouseout="rest(this)"
+            onfocus="hot(this)" onblur="rest(this)"
+            ontouchstart="hot(this)" ontouchend="rest(this)" ontouchcancel="rest(this)">Do you still wish to continue?</button></a>
+    </div>
+
+    <script>
+        (function () {
+            var btn = document.getElementById("go-btn");
+            var seen = false;
+
+            // dim and quiet by default, a little brighter once it has been scrolled into view
+            window.rest = function (b) {
+                b.style.color = seen ? "#9aa0a6" : "#5a5d62";
+                b.style.borderColor = seen ? "#5f6368" : "#3a3b3f";
+            };
+
+            // dark red while it is hovered, focused or touched
+            window.hot = function (b) {
+                b.style.color = "#b30000";
+                b.style.borderColor = "#7a0000";
+            };
+
+            // phones have no hover, so scrolling down to it is what brings it out
+            if ("IntersectionObserver" in window) {
+                new IntersectionObserver(function (entries, obs) {
+                    if (entries[0].isIntersecting) {
+                        seen = true;
+                        window.rest(btn);
+                        obs.disconnect();
+                    }
+                }, { threshold: 0.6 }).observe(btn);
+            } else {
+                seen = true;
+                window.rest(btn);
+            }
+        })();
+    </script>
+
+</body>
+</html>

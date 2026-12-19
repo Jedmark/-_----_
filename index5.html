@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THERE_IS_LIGHT</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+
+    <style>
+        html, body {
+            margin: 0;
+            background-color: #fff;
+        }
+
+        /* only the page itself scrolls (not a hidden inner box) */
+        html { overflow-x: hidden; }
+
+        #stage {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        /* the whole line is one link, so clicking any letter works (once it is fully loaded) */
+        #go {
+            text-decoration: none;
+            cursor: default;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            font-family: "Special Elite", "Courier New", monospace;
+            font-weight: normal;
+            font-size: clamp(22px, 4.2vw, 42px);
+            line-height: 1.3;
+            letter-spacing: 0.04em;
+            /* very pale gray on white, so it blends into the background */
+            color: #e2e2e2;
+        }
+
+        #go.ready {
+            cursor: pointer;
+        }
+
+        #go:focus-visible {
+            outline: 1px solid #e2e2e2;
+            outline-offset: 12px;
+        }
+
+        /* each letter starts invisible and fades in, so nothing shifts */
+        #go span {
+            opacity: 0;
+            transition: opacity 1.6s ease-in;
+        }
+
+        #go span.on { opacity: 1; }
+
+        /* a little shake every time a click counts */
+        #go.shake {
+            animation: shake 0.4s linear;
+        }
+
+        @keyframes shake {
+            0%   { transform: translate(0, 0); }
+            15%  { transform: translate(-2px, 1px); }
+            30%  { transform: translate(2px, -1px); }
+            45%  { transform: translate(-2px, -1px); }
+            60%  { transform: translate(2px, 1px); }
+            75%  { transform: translate(-1px, 0); }
+            100% { transform: translate(0, 0); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #go span {
+                transition: none;
+            }
+            #go.shake {
+                animation: none;
+            }
+        }
+    </style>
+
+    <!-- without JavaScript, show everything straight away -->
+    <noscript>
+        <style>
+            #go span { opacity: 1; }
+        </style>
+    </noscript>
+</head>
+<body>
+    <div id="stage">
+        <a id="go" href="index6.html" aria-label="Do you still wish to continue?"><span aria-hidden="true">D</span><span aria-hidden="true">o</span><span aria-hidden="true"> </span><span aria-hidden="true">y</span><span aria-hidden="true">o</span><span aria-hidden="true">u</span><span aria-hidden="true"> </span><span aria-hidden="true">s</span><span aria-hidden="true">t</span><span aria-hidden="true">i</span><span aria-hidden="true">l</span><span aria-hidden="true">l</span><span aria-hidden="true"> </span><span aria-hidden="true">w</span><span aria-hidden="true">i</span><span aria-hidden="true">s</span><span aria-hidden="true">h</span><span aria-hidden="true"> </span><span aria-hidden="true">t</span><span aria-hidden="true">o</span><span aria-hidden="true"> </span><span aria-hidden="true">c</span><span aria-hidden="true">o</span><span aria-hidden="true">n</span><span aria-hidden="true">t</span><span aria-hidden="true">i</span><span aria-hidden="true">n</span><span aria-hidden="true">u</span><span aria-hidden="true">e</span><span aria-hidden="true">?</span></a>
+    </div>
+
+    <script>
+        (function () {
+            var letters = document.querySelectorAll("#go span");
+            var go = document.getElementById("go");
+            var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            var CLICKS_NEEDED = 3;     // clicks before it goes to the next page
+            var SHAKE_TIME = 400;      // ms, same as the shake animation in the CSS
+            var ready = false;         // clicks only count once the text is fully loaded
+            var clicks = 0;
+            var leaving = false;
+
+            go.addEventListener("click", function (e) {
+                // never follow the link by itself; we send the person on after the last click
+                e.preventDefault();
+
+                if (!ready || leaving) return;
+
+                clicks++;
+
+                // restart the shake (works even if it was already shaking)
+                go.classList.remove("shake");
+                void go.offsetWidth;
+                go.classList.add("shake");
+
+                if (clicks >= CLICKS_NEEDED) {
+                    leaving = true;
+                    // let the last shake finish, then go
+                    setTimeout(function () { window.location.href = go.href; }, SHAKE_TIME);
+                } else {
+                    setTimeout(function () { go.classList.remove("shake"); }, SHAKE_TIME);
+                }
+            });
+
+            function makeReady() {
+                ready = true;
+                go.classList.add("ready");
+            }
+
+            if (reduce) {
+                for (var k = 0; k < letters.length; k++) letters[k].classList.add("on");
+                makeReady();
+                return;
+            }
+
+            var i = 0;
+
+            function next() {
+                if (i < letters.length) {
+                    letters[i].classList.add("on");
+                    i++;
+                    // quick, uneven pacing, one letter at a time
+                    setTimeout(next, 180 + Math.random() * 220);
+                } else {
+                    // wait for the last letter to finish fading in, then it can be clicked
+                    setTimeout(makeReady, 1600);
+                }
+            }
+
+            // a short silence before the first letter
+            setTimeout(next, 1200);
+        })();
+    </script>
+</body>
+</html>
